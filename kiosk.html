@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שומרים לך מקום | עמדת תחנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Figma fonts: "Afek DL v2 AAA" (Light 300) for Hebrew text. Commercial font – loaded if installed
+     locally or if licensed files are placed in assets/fonts/. Falls back to Assistant. */
+  @font-face{font-family:'Afek DL v2 AAA';font-weight:300;font-display:swap;
+    src:local('Afek DL v2 AAA Light'),local('AfekDLv2AAA-Light'),url(assets/fonts/AfekDLv2AAA-Light.woff2) format('woff2')}
+  @font-face{font-family:'Afek DL v2 AAA';font-weight:400;font-display:swap;
+    src:local('Afek DL v2 AAA Regular'),local('AfekDLv2AAA-Regular'),url(assets/fonts/AfekDLv2AAA-Regular.woff2) format('woff2')}
+  @font-face{font-family:'Afek DL v2 AAA';font-weight:700;font-display:swap;
+    src:local('Afek DL v2 AAA Bold'),local('AfekDLv2AAA-Bold'),url(assets/fonts/AfekDLv2AAA-Bold.woff2) format('woff2')}
+  :root{
+    --navy:#0d2266; --panel:#0a2470; --yellow:#e8b931; --white:#fff;
+    --text-navy:#0b1f5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#050d2a;overflow:hidden;font-family:'Afek DL v2 AAA','Assistant',sans-serif}
+  /* Fixed 1366x1024 kiosk screen, scaled to fit any window */
+  #stage{position:absolute;width:1366px;height:1024px;left:50%;top:50%;
+    transform-origin:center center;overflow:clip;
+    background:#0d2266 url(assets/bg.png) center/cover;color:#fff;user-select:none}
+  button{font-family:inherit;font-weight:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{direction:ltr;position:absolute;top:0;left:0;right:0;height:80px;background:#fff;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:var(--text-navy)}
+  .clock{display:flex;flex-direction:column;align-items:flex-start;direction:ltr}
+  .clock .t{font-size:44px;font-weight:300;line-height:1}
+  .clock .d{font-size:14px;color:#555;align-self:flex-end}
+  .station{display:flex;align-items:center;gap:28px;font-size:38.6px;font-weight:300;line-height:45px}
+  .station b{font-family:'Montserrat';font-weight:800;font-size:44px}
+  .station{color:var(--text-navy);cursor:pointer;border-radius:12px;padding:2px 10px}
+  .stchev{width:22px;height:22px;stroke:var(--text-navy);stroke-width:2.5;fill:none}
+  .logos{display:flex;align-items:center;gap:12px}
+  .logos img.rk{height:53px}
+  .logos img.gov{height:55px;transition:opacity .3s}
+
+  /* ---------- scrolling content ---------- */
+  #content{position:absolute;top:80px;left:0;right:0;transition:transform .45s ease}
+  #stage.typing #content{transform:translateY(-380px)}
+  #stage.typing .logos img.gov{opacity:0}
+
+  h1{font-size:46px;font-weight:300;text-align:center;margin-top:36px}
+  .label{color:var(--yellow);font-size:32px;font-weight:600;margin:62px 54px 0 0}
+  .label.second{margin-top:58px}
+
+  /* line cards */
+  .lines-row{position:relative;margin-top:18px;height:236px}
+  .lines-viewport{position:absolute;right:166px;top:-6px;width:1048px;padding:6px 4px;overflow:hidden;height:250px}
+  .lines{display:flex;gap:61px;transition:transform .4s ease}
+  .arrow{position:absolute;top:80px;width:60px;height:80px;display:flex;align-items:center;justify-content:center}
+  .arrow svg{width:30px;height:52px;stroke:#fff;stroke-width:6;fill:none}
+  .arrow.prev{right:96px} .arrow.next{left:40px}
+  .arrow[hidden]{display:none}
+
+  .card{position:relative;flex:0 0 215px;height:232px;background:#fff;border-radius:34px 34px 6px 6px;
+    color:var(--text-navy);display:flex;flex-direction:column;align-items:center;overflow:hidden;
+    transition:transform .15s, box-shadow .2s}
+  .card:active{transform:scale(.97)}
+  .card .num{font-family:'Montserrat';font-weight:700;font-size:108px;line-height:1;margin-top:28px;letter-spacing:-2px}
+  .card .dest{font-size:30px;font-weight:400;margin-top:4px}
+  .card .eta{position:absolute;bottom:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:flex-start;font-size:22px;background:#fff;border-top:1px solid #ddd}
+  .card .eta .bar{height:100%;background:var(--yellow);display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:0 0 0 0}
+  .card .eta .bar b{font-family:'Montserrat';font-weight:800}
+  .card .eta.near .bar{width:100%;justify-content:center}
+  .card.picked{box-shadow:0 0 0 5px var(--yellow)}
+  .card.dim{opacity:.35}
+  .tiny-arrow{width:16px;height:18px;flex:none;animation:arrive 1s ease-in-out infinite}
+  @keyframes arrive{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+
+  /* reservation panel */
+  .panel{position:relative;margin:18px 28px 0;height:328px;background:var(--panel);border-radius:28px}
+  /* each step spans exactly the width of the field below it */
+  .steps{position:absolute;top:36px;left:0;right:0;height:40px}
+  .sw{position:absolute;top:0;height:40px;display:flex;align-items:center;gap:12px}
+  .sw.c1{right:28px;width:196px}
+  .sw.c2{right:258px;width:505px}
+  .sw.c3{left:75px;width:434px}
+  .step{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#fff;font-size:30px;font-weight:300;transition:color .3s}
+  .step .c{width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .step.done .c{border-color:var(--yellow)}
+  .step.done .c svg{stroke:#fff;width:18px;height:18px}
+  .step.todo{color:#9aa6c9}
+  .sw .ln{flex:1;height:2px;background:#9aa6c9;transition:background .3s}
+  .sw .ln.on{background:var(--yellow)}
+  .sw .ln.cur{background:#fff}
+  .past{opacity:.4;transition:opacity .3s}
+  /* not-yet-active columns take the same grey as their step title above */
+  .todoc{color:#9aa6c9;transition:color .3s}
+  .todoc .field{border-color:#9aa6c9}
+  .todoc .field .ph{color:#9aa6c9}
+  .todoc .field .chev,.todoc .tapzone svg{stroke:#9aa6c9}
+  .todoc .ravkav{opacity:.45}
+  .col1{position:absolute;right:50px;top:100px;width:300px;display:flex;flex-direction:column;align-items:flex-start}
+  .hint{font-size:40px;font-weight:300;line-height:1.15;text-align:right;white-space:nowrap}
+  .hint svg{display:block;width:34px;height:44px;stroke:#fff;stroke-width:3;fill:none;margin:0 14px 12px auto;animation:bob 1.4s infinite}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+
+  .mini{width:172px;height:188px;background:#fff;border-radius:30px 30px 6px 6px;color:var(--text-navy);
+    display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative}
+  .mini .num{font-family:'Montserrat';font-weight:700;font-size:84px;line-height:1;margin-top:22px}
+  .mini .dest{font-size:24px}
+  .mini .foot{position:absolute;bottom:0;left:0;right:0;height:34px;background:var(--yellow);font-size:19px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+
+  .col2{position:absolute;right:288px;top:196px;width:478px}
+  .field{position:relative;border-bottom:2px solid var(--yellow);height:60px;display:flex;align-items:center;font-size:38px;font-weight:300;cursor:text;transition:border-color .2s}
+  .field.focus{border-color:var(--yellow)}
+  .field .val{flex:1;white-space:nowrap;overflow:hidden}
+  .field .ph{color:#fff}
+  .field .caret{display:inline-block;width:2px;height:40px;background:#fff;margin:0 4px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .field .chev{width:28px;height:28px;stroke:#fff;stroke-width:2.5;fill:none;flex:none}
+  .field.disabled{pointer-events:none}
+  .suggest{position:absolute;top:66px;right:0;left:0;background:#fff;color:var(--text-navy);border-radius:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);max-height:186px;overflow:auto;z-index:5;display:none}
+  .suggest.open{display:block}
+  .suggest button{display:block;width:100%;text-align:right;padding:12px 20px;font-size:28px;color:var(--text-navy);border-bottom:1px solid #eef}
+  .suggest button:hover,.suggest button:active{background:#fff6d8}
+  .suggest .none{padding:14px 20px;font-size:24px;color:#777}
+  .chosen{font-size:38px;font-weight:400}
+
+  .col3{position:absolute;left:62px;top:92px;width:417px;text-align:center}
+  .col3.off{pointer-events:none}
+  .col3 .msg{font-size:38px;font-weight:300;line-height:1.18}
+  .tapzone{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:28px}
+  .tapzone svg{width:30px;height:40px;stroke:#fff;stroke-width:2.5;fill:none}
+  .col3:not(.off) .tapzone svg{animation:bob 1.4s infinite}
+  .ravkav{width:159px;height:97px;border-radius:14px;overflow:hidden;transition:transform .2s, box-shadow .2s}
+  .col3:not(.off) .ravkav{box-shadow:0 0 0 0 rgba(232,185,49,.7);animation:pulse 1.6s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 18px rgba(232,185,49,0)}100%{box-shadow:0 0 0 0 rgba(232,185,49,0)}}
+  .ravkav img{width:100%;height:100%;display:block}
+  .ravkav:active{transform:scale(.94)}
+
+  /* result states */
+  .result{position:absolute;inset:0;display:none;align-items:center;padding:0 130px 0 60px;gap:50px}
+  .result.show{display:flex}
+  .result .mini{flex:none;width:215px;height:232px}
+  .result .mini .num{font-size:108px;margin-top:30px}
+  .result .mini .dest{font-size:30px}
+  .result .mini .foot{height:40px;font-size:22px}
+  .result .txt{flex:1;text-align:left;direction:rtl}
+  .result .txt .card-id{font-size:34px;font-weight:300;text-align:right}
+  .result .txt .big{font-size:84px;font-weight:300;color:var(--yellow);line-height:1.1;text-align:right}
+  .result .txt .sub{font-size:40px;font-weight:300;text-align:right;margin-top:6px}
+  .dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+  @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+  .restart{position:absolute;left:44px;bottom:34px;width:240px;height:104px;background:#fff;color:var(--text-navy);
+    border-radius:26px 26px 6px 6px;display:none;flex-direction:column;align-items:center;overflow:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
+  .restart:active{transform:scale(.96)}
+  .restart.show{display:flex}
+  .restart .rt{font-size:30px;font-weight:300;margin-top:18px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .restart .rt svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4;fill:none}
+  .restart .eta{position:absolute;bottom:0;left:0;right:0;height:36px;display:flex;align-items:center;font-size:20px;border-top:1px solid #ddd;background:#fff}
+  .restart .eta .bar{height:100%;background:var(--yellow);display:flex;align-items:center;gap:6px;padding:0 10px;transition:width 1s linear;white-space:nowrap}
+  .restart .eta .bar b{font-family:'Montserrat';font-weight:800}
+
+  /* flying Rav-Kav card */
+  .flycard{position:absolute;z-index:50;width:150px;height:94px;border-radius:10px;pointer-events:none;
+    background:linear-gradient(135deg,#ffffff 0%,#f1eefa 60%,#e4ddf5 100%);
+    box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden}
+  .flycard::before{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:#b8c736}
+  .flycard img{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px}
+  .flycard .chip{position:absolute;top:30px;left:14px;width:22px;height:17px;border-radius:4px;background:linear-gradient(135deg,#e9c763,#b8932f)}
+  .flycard .cno{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:700 13px/1 'Montserrat',sans-serif;letter-spacing:1.5px;color:#3b2a6b;direction:ltr}
+  .ravkav.hit{box-shadow:0 0 0 6px #fff,0 0 40px 14px rgba(184,199,54,.9)!important;animation:none!important}
+  .ravkav.ok::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;color:#fff;background:rgba(40,160,80,.75)}
+  .ravkav{position:relative}
+
+  /* station picker */
+  .picker{position:absolute;inset:0;z-index:60;background:rgba(5,13,42,.75);display:none;align-items:center;justify-content:center}
+  .picker.open{display:flex}
+  .pbox{width:1180px;height:860px;background:var(--panel);border-radius:28px;display:flex;gap:30px;padding:34px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .pleft{width:400px;display:flex;flex-direction:column;align-items:center}
+  .pleft h2{font-size:36px;font-weight:300;margin-bottom:18px}
+  .pcode{width:100%;height:96px;background:#fff;color:var(--text-navy);border-radius:20px;display:flex;align-items:center;justify-content:center;font:800 56px 'Montserrat',sans-serif;letter-spacing:4px;direction:ltr}
+  .pcode .ph2{font:300 28px 'Afek DL v2 AAA','Assistant',sans-serif;letter-spacing:0;color:#8f9093}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:22px;direction:ltr}
+  .pad button{height:96px;background:#fff;color:var(--text-navy);border-radius:16px;font:700 40px 'Montserrat',sans-serif}
+  .pad button.g{background:#d9dde8;font-size:26px;font-family:'Afek DL v2 AAA','Assistant',sans-serif;font-weight:400}
+  .pad button:active{background:#ffe9a6}
+  .pright{flex:1;display:flex;flex-direction:column;min-width:0}
+  .pright .ptitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .pright .ptitle span{color:var(--yellow);font-size:30px;font-weight:600}
+  .pclose{width:56px;height:56px;border-radius:50%;background:#fff;color:var(--text-navy);display:flex;align-items:center;justify-content:center}
+  .pclose svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.6;fill:none}
+  .plist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-left:6px}
+  .prow{display:flex;align-items:center;gap:18px;background:#fff;color:var(--text-navy);border-radius:16px;padding:12px 18px;text-align:right}
+  .prow.cur{box-shadow:0 0 0 4px var(--yellow)}
+  .prow b{font:800 32px 'Montserrat',sans-serif;min-width:96px;text-align:center;direction:ltr}
+  .prow .pn{flex:1;font-size:26px;line-height:1.15}
+  .prow .pn small{display:block;font-size:18px;color:#5b6690}
+  .prow .chips{display:flex;gap:6px;flex-wrap:wrap;max-width:260px;justify-content:flex-end}
+  .prow .chips i{font:700 16px 'Montserrat',sans-serif;font-style:normal;background:var(--yellow);border-radius:8px;padding:3px 8px}
+  .pempty{color:#c9cfe0;font-size:26px;padding:30px 0}
+
+  /* keyboard */
+  .kb{position:absolute;left:0;right:0;bottom:0;height:375px;background:var(--panel);padding:16px 10px;z-index:30;
+    transform:translateY(100%);transition:transform .45s ease;direction:ltr}
+  #stage.typing .kb{transform:none}
+  .krow{display:flex;gap:12px;margin-bottom:12px;justify-content:center}
+  .key{position:relative;height:76px;flex:1;background:#fff;border-radius:12px;color:#33406e;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .key sup{position:absolute;top:6px;right:10px;font-size:15px;color:#555}
+  .key.gray{background:#d9dde8}
+  .key.blue{background:#1a7cf2;color:#fff}
+  .key:active{background:#ffe9a6}
+  .key.space{flex:6.2}
+  .key svg{width:36px;height:36px;stroke:currentColor;stroke-width:2;fill:none}
+
+  /* toast */
+  .toast{position:absolute;top:100px;left:50%;transform:translateX(-50%) translateY(-20px);background:#fff;color:var(--text-navy);
+    padding:14px 30px;border-radius:40px;font-size:26px;opacity:0;transition:.3s;z-index:40;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="topbar">
+    <div class="logos">
+      <img class="rk" src="assets/ravkav-logo.png" alt="רב-קו">
+      <img class="gov" src="assets/gov-logos.png" alt="משרד התחבורה והרשות הארצית לתחבורה ציבורית">
+    </div>
+    <button class="station" id="stationBtn" aria-label="בחירת תחנה"><span id="stName">שיבת ציון - טללים</span><b id="stCode">332</b></button>
+    <div class="clock"><span class="t" id="clk">15:32</span><span class="d" id="date">24/11/25</span></div>
+  </header>
+
+  <div id="content">
+    <h1>בחר קו אוטובוס כדי שנשמור לך מקום</h1>
+    <div class="label">הקווים בתחנה: <span style="font-size:18px;color:#c9cfe0;font-weight:400">זמנים לפי לוח הזמנים המתוכנן</span></div>
+    <div class="lines-row">
+      <button class="arrow prev" id="prev" hidden aria-label="הקודמים"><svg viewBox="0 0 30 52"><path d="M4 4l22 22L4 48"/></svg></button>
+      <div class="lines-viewport"><div class="lines" id="lines"></div></div>
+      <button class="arrow next" id="next" aria-label="קווים נוספים"><svg viewBox="0 0 30 52"><path d="M26 4L4 26l22 22"/></svg></button>
+    </div>
+
+    <div class="label second">שמירת מושב באוטובוס:</div>
+    <div class="panel" id="panel">
+      <div id="flow">
+        <div class="steps">
+          <div class="sw c1"><div class="step" id="s1"><span class="c">1</span>קו</div><div class="ln" id="l1"></div></div>
+          <div class="sw c2"><div class="step todo" id="s2"><span class="c">2</span>תחנת יעד</div><div class="ln" id="l2"></div></div>
+          <div class="sw c3"><div class="step todo" id="s3"><span class="c">3</span>תיקוף רב קו</div><div class="ln" id="l3"></div></div>
+        </div>
+
+        <div class="col1" id="col1">
+          <div class="hint"><svg viewBox="0 0 34 40"><path d="M17 38V4M4 16L17 3l13 13"/></svg><div>בחר קו<br>אוטובוס רצוי</div></div>
+        </div>
+
+        <div class="col2">
+          <div class="field disabled" id="field">
+            <div class="val" id="fval"><span class="ph">בחר תחנת ירידה</span></div>
+            <svg class="chev" viewBox="0 0 28 28"><path d="M7 11l7 7 7-7"/></svg>
+          </div>
+          <div class="suggest" id="suggest"></div>
+        </div>
+
+        <div class="col3 off" id="col3">
+          <div class="msg">תקף רב-קו לאישור מקום<br>ותיקוף נסיעה</div>
+          <div class="tapzone">
+            <svg viewBox="0 0 30 36"><path d="M15 2v30M4 22l11 11 11-11"/></svg>
+            <button class="ravkav" id="ravkav" aria-label="תיקוף רב-קו"><img src="assets/ravkav-card.png" alt=""></button>
+            <svg viewBox="0 0 30 36"><path d="M15 2v30M4 22l11 11 11-11"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" id="saving">
+        <div class="mini res-mini"></div>
+        <div class="txt">
+          <div class="card-id">רב קו המסתיים ב <span class="cid"></span></div>
+          <div class="big dots">שומרים לך מקום</div>
+        </div>
+      </div>
+      <div class="result" id="done">
+        <div class="mini res-mini"></div>
+        <div class="txt">
+          <div class="card-id">רב קו המסתיים ב <span class="cid"></span></div>
+          <div class="big">המקום שמור לך!</div>
+          <div class="sub">נסיעה בטוחה ונעימה!</div>
+        </div>
+      </div>
+      <button class="restart" id="restart"><span class="rt"><svg viewBox="0 0 26 26"><path d="M6 6l14 14M20 6L6 20"/></svg>בטל</span><div class="eta"><div class="bar" id="rbar"><b id="rsec">12</b> שניות</div></div></button>
+    </div>
+  </div>
+
+  <div class="kb" id="kb"></div>
+  <div class="picker" id="picker">
+    <div class="pbox">
+      <div class="pleft">
+        <h2>הקש מספר תחנה</h2>
+        <div class="pcode" id="pcode"></div>
+        <div class="pad" id="pad"></div>
+      </div>
+      <div class="pright">
+        <div class="ptitle"><span>תחנות ברמות</span><button class="pclose" id="pclose" aria-label="סגירה"><svg viewBox="0 0 26 26"><path d="M6 6l14 14M20 6L6 20"/></svg></button></div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- sample data ---------- */
+// Real stops from שיבת ציון/טללים (stop 333) onward, per line (sources: Moovit, BusStation)
+const LINES = [
+  {n:63, dest:'לרמות', eta:0, stops:['סילבר/שיבת ציון','סילבר/שכטמן','סילבר/מורגנטאו','הארי טרומן/אבא הלל סילבר','יעקב אלעזר/הארי טרומן','יעקב אלעזר/רמות קאנטרי קלאב','יעקב אלעזר','הארי טרומן/גולדה מאיר','הארי טרומן/יעקב אלעזר','אבא הלל סילבר/הארי טרומן','שיבת ציון/סילבר','שיבת ציון/גולדה','מרכז מסחרי/גולדה','שד\' גולדה מאיר/יצחק מירסקי','מסוף אצ"ג/הורדה']},
+  {n:71, dest:'לגילה', eta:2, stops:['שיבת ציון/גולדה','צומת רמות/גולדה','גולדה מאיר/שלמה הלוי','קריית המדע/גולדה מאיר','שמואל הנביא/בר אילן','שמואל הנביא/פישל','יחזקאל/רבנו גרשום','יחזקאל/הושע','כיכר השבת/שטראוס','שטראוס/פראג','הנביאים/הרב קוק','שבטי ישראל/הנביאים','כיכר ספרא/שבטי ישראל','המלך דוד/הס','המלך דוד/מאפו','החאן/דוד רמז','המעבדה/דרך חברון','דרך חברון/מרים החשמונאית','דרך חברון/אסתר המלכה','דרך חברון/ינובסקי','צומת הבנקים/דרך חברון','דרך חברון/התנופה','דרך חברון/צבי נוימן','דרך חברון/האומן','דרך חברון/גבעת המטוס','רוזמרין/א-צפא','רוזמרין/דרך המנהרות','המור/אפרסמון','אריה בן אליעזר/ורדינון','אריה בן אליעזר','אריה בן אליעזר/יוסטמן','לבונה/הצוף','אונטרמן/הגננת','אונטרמן/הנופך','השיש/האחות יהודית','אחלמה/הגפן','אחלמה/לשם','המרגלית/איילה','המרגלית/ליש','המרגלית/שהם','המרגלית/נשר','המרגלית/מרווה','המרגלית/תירוש','המרגלית/המחנכת','מסוף גילה/המרגלית']},
+  {n:31, dest:'לגילה', eta:3, stops:['שיבת ציון/גולדה','צומת רמות/גולדה','מחלף גולדה מאיר/גולדה מאיר','ויצמן/גבעת שאול','שדרות שז"ר/בנייני האומה','בנייני האומה/הנשיא השישי','חניון הלאום/שד\' הנשיא השישי','משרד החוץ/שד\' רבין','מועדון בית"ר/הפועל','קניון מלחה/הפועל - האיל','קניון מלחה/א.ס. מכבי','מסוף מלחה/בנבנישתי','דרך דוד בנבנישתי/דוד אילון','דב יוסף/אל טאהרה','דב יוסף/הסיגלית','שבתאי הנגבי/דב יוסף','שבתאי הנגבי ב','שבתאי הנגבי א','המור/אפרסמון','אפרסמון/המור','אפרסמון/מבוא קציעה','אפרסמון/מבוא קטורה','אריה בן אליעזר/ורדינון','אריה בן אליעזר','אריה בן אליעזר/יוסטמן','לבונה/הצוף','אונטרמן/הגננת','אונטרמן/הנופך','השיש/האחות יהודית','אחלמה/הגפן','אחלמה/לשם','לשם/הדבש','לשם/צביה ויצחק','צביה ויצחק/יפה רום','הסנונית/שבו','המרגלית/שהם','המרגלית/נשר','המרגלית/מרווה','המרגלית/תירוש','המרגלית/המחנכת','מסוף גילה/המרגלית']},
+  {n:61, dest:'להר הצופים', eta:6, stops:['שיבת ציון/גולדה','מרכז מסחרי/גולדה','הקונגרס הציוני/רקנאטי','רקנאטי/זרחי','צונדק/נלסון גליק','צונדק/אשכולי','צונדק/ראובן מס','צונדק/עליית הנוער','יגאל אלון/שי','יגאל אלון/דרך החורש','יגאל אלון/שד\' גולדה מאיר','צומת רמות/גולדה','צומת רמות/ידין','יגאל ידין/הרב שלמה זלמן דרוק','תחנת רכבת קלה הר הצופים','ההגנה/אצ"ל','מרכז מסחרי/ההגנה','אצ"ל/דקר','לח"י/ההתנדבות','שד\' צ\'רצ\'יל/קציר','הדסה הר הצופים/שד\' צ\'רצ\'יל','האוניברסיטה העברית/שד\' צ\'רצ\'יל','האוניברסיטה העברית/מרטין בובר','מחנה עופרית/מרטין בובר','בצלאל/מרטין בובר','מסוף הר הצופים/מרטין בובר']},
+  {n:64, dest:'להר נוף', eta:9, stops:['שיבת ציון/גולדה','צומת רמות/גולדה','גולדה מאיר/שלמה הלוי','קריית המדע/גולדה מאיר','שמואל הנביא/בר אילן','בר אילן/שמואל הנביא','בר אילן/חכם שמואל ברוכים','ירמיהו/אלקנה','ירמיהו/מנחת יצחק','ירמיהו/שמגר בן ענת','ירמיהו/ארגמן','ירמיהו/הצבי','גבעת שאול/כתב סופר','גבעת שאול/הרב אהרן קוטלר','הרב ישראל נג\'ארה/גבעת שאול','הרב ישראל נג\'ארה/יונתן בן עוזיאל','מרכז שטנר/כנפי נשרים','בית ענבר/כנפי נשרים','מסוף הר נוף/כנפי נשרים']},
+  {n:81, dest:'לנווה יעקב', eta:12, stops:['סילבר/שיבת ציון','סילבר/שכטמן','סילבר/מורגנטאו','הארי טרומן/אבא הלל סילבר','יעקב אלעזר/הארי טרומן','יעקב אלעזר/רמות קאנטרי קלאב','יעקב אלעזר','הארי טרומן/גולדה מאיר','צומת רמות/גולדה','צומת רמות/ידין','יגאל ידין/הרב שלמה זלמן דרוק','תחנת רכבת קלה הר הצופים/יגאל ידין','תחנת כיבוי אש/פגלין','תחנת רכבת קלה סיירת דוכיפת/משה דיין','תחנת רכבת קלה חיל האוויר/משה דיין','משה דיין א','שד\' משה דיין/מזל שור','שד\' משה דיין/מזל טלה','שד\' נווה יעקב/משה דיין','שד\' נווה יעקב/אחימאיר','מתנ"ס/שד\' נווה יעקב','שד\' נווה יעקב/הרב פרדס','הרב פרדס/שד\' נווה יעקב','הרב פרדס/שארל לוץ','הרב פרדס/פונט','אסטורה/כפר עברי','זווין/ניימן א','ישיבת דעת יוסף/זווין','זווין/ניימן ב','הרב זווין/אלישיב','זווין/וינוגרד','וינוגרד/זווין']},
+  {n:'64א', dest:'להר נוף', eta:14, stops:['שיבת ציון/גולדה','צומת רמות/גולדה','גבעת שאול/כתב סופר','גבעת שאול/הרב אהרן קוטלר','הרב ישראל נג\'ארה/גבעת שאול','הרב ישראל נג\'ארה/יונתן בן עוזיאל','מרכז שטנר/כנפי נשרים','בית ענבר/כנפי נשרים','מסוף הר נוף/כנפי נשרים']},
+  // Lines below do NOT stop at שיבת ציון/טללים - full route from origin
+  {n:72, dest:'לגילה', eta:4, notHere:true, stops:['מירסקי/מינץ','יצחק מירסקי/בנימין מינץ','יצחק מירסקי/אלימלך מליז\'נסק','יצחק מירסקי/שד\' גולדה מאיר','רקנאטי/המשורר אצ"ג','רקנאטי/אידלזון','רקנאטי/בן זאב','רקנאטי/זרחי','צונדק/נלסון גליק','צונדק/אשכולי','צונדק/ראובן מס','צונדק/עליית הנוער','יגאל אלון/שי','יגאל אלון/דרך החורש','יגאל אלון/שד\' גולדה מאיר','צומת רמות/גולדה','גולדה מאיר/שלמה הלוי','קריית המדע/גולדה מאיר','שמואל הנביא/בר אילן','שמואל הנביא/פישל','יחזקאל/רבנו גרשום','יחזקאל/הושע','כיכר השבת/שטראוס','שטראוס/פראג','כי"ח/יפו','עליאש','שמואל הנגיד/בצלאל','המלך ג\'ורג\'/קק"ל','קרן היסוד/אחד העם','קרן היסוד/שלום עליכם','החאן/דוד רמז','המעבדה/דרך חברון','דרך חברון/מרים החשמונאית','דרך חברון/אסתר המלכה','דרך חברון/ינובסקי','צומת הבנקים/דרך חברון','דרך חברון/התנופה','דרך חברון/צבי נוימן','דרך חברון/האומן','דרך חברון/גבעת המטוס','הרוזמרין/א-צפא','הרוזמרין/דרך המנהרות','הרוזמרין/לבונה','הגננת/דב יוסף','יפה רום/הציפורן','יפה רום/התאנה','יפה רום/הגומא','יפה רום/גבעת קנדה','יפה רום/האזוב','יפה רום/בושם','יפה רום/צביה ויצחק','צביה ויצחק/הסנונית','מעון יום לנכים/צביה ויצחק','צביה ויצחק/החסידה','צביה ויצחק/המרגלית','מסוף גילה/המרגלית']},
+  {n:62, dest:'לתחנה מרכזית', eta:7, notHere:true, stops:['מירסקי/מינץ','מינץ/מירסקי','מינץ/שיף מזרח','מינץ/רובין','שד\' גולדה מאיר/המשורר אצ"ג','רקנאטי/המשורר אצ"ג','רקנאטי/אידלזון','רקנאטי/בן זאב','רקנאטי/זרחי','צונדק/נלסון גליק','צונדק/אשכולי','צונדק/ראובן מס','צונדק/עליית הנוער','יגאל אלון/שי','יגאל אלון/דרך החורש','יגאל אלון/שד\' גולדה מאיר','צומת רמות/גולדה','מחלף גולדה מאיר/גולדה מאיר','ויצמן/גבעת שאול','התחנה המרכזית/יפו','שערי צדק/יפו','היכל המשפט/אבא אבן','שדרות שז"ר/בנייני האומה','שערי ירושלים/ליפתא','צומת רמות/גולדה','יגאל אלון/שד\' גולדה מאיר','יגאל אלון/דרך החורש','יגאל אלון/שי','צונדק/עליית הנוער','צונדק/ראובן מס','צונדק/אשכולי','צונדק/אסירי ציון','צונדק/נלסון גליק','רקנאטי/זרחי','רקנאטי/בן זאב','רקנאטי/אידלזון','רקנאטי/המשורר אצ"ג','שד\' גולדה מאיר/יצחק מירסקי','מינץ/רובין','מינץ/שיף מזרח','מינץ/מירסקי','שבתאי חזקיה/קהילת אונגוואר','שבתאי חזקיה/ועד ארבע הארצות','שבתאי חזקיה/הרואה','הרואה/ולנשטיין','מסוף רמות/מירסקי']},
+  {n:36, dest:'לכיכר השבת', eta:10, notHere:true, stops:['מירסקי/מינץ','שבתאי חזקיה/קהילת אונגוואר','שבתאי חזקיה/ועד ארבע הארצות','שבתאי חזקיה/הרואה','ולנשטיין/הרואה','ולנשטיין/ועד ארבע הארצות','ולנשטיין/קהילת אונגוואר','מינץ/מירסקי','מינץ/שיף מזרח','מינץ/רובין','שד\' גולדה מאיר/המשורר אצ"ג','רקנאטי/המשורר אצ"ג','רקנאטי/אידלזון','רקנאטי/בן זאב','הקונגרס הציוני/גולדה','קניון רמות/גולדה מאיר','צומת רמות/גולדה','גולדה מאיר/שלמה הלוי','קריית המדע/גולדה מאיר','שמואל הנביא/גבעת משה','שמואל הנביא/פישל','יחזקאל/רבנו גרשום','יחזקאל/כיכר השבת','כיכר השבת/שטראוס','שטראוס/פראג','כיכר השבת/ישעיהו','יחזקאל/הושע','שמואל הנביא/בר אילן','גולדה/גבעת משה','שד\' גולדה מאיר/הרטום','מרכז מסחרי/גולדה','הקונגרס הציוני/רקנאטי','שד\' גולדה מאיר/יצחק מירסקי']},
+  {n:516, dest:'למלחה', eta:13, notHere:true, stops:['מירסקי/מינץ','מינץ/מירסקי','מינץ/שיף מזרח','מינץ/רובין','שד\' גולדה מאיר/המשורר אצ"ג','שד\' גולדה מאיר/אברהם רקנאטי','קניון רמות/גולדה מאיר','צומת רמות/גולדה','צומת גבעת מרדכי/בייט','בייט/יעקב ארנון','בייט/תוסיה כהן','בית החולים שערי צדק/בייט','שד\' הרצל/הר הרצל','הפסגה/שד\' הרצל','הפסגה/הרשד"ם','הפסגה/תורה ועבודה','הרב פרנק/הפסגה','קריית נוער/הרב פרנק','קריית נוער/זילברג','זילברג/קדיש לוז','משה שרת/קדיש לוז','משה שרת/פנחס רוזן','משה שרת/גולומב','גולומב/קוליץ','גולומב/הצל"ם רחמים','מועדון בית"ר/הפועל','קניון מלחה/הפועל - האיל','הגן הטכנולוגי/הפועל','חניון רכבת מלחה/הורדה']},
+  {n:86, dest:'לרמת שלמה', eta:16, notHere:true, stops:['תחנה תפעולית/מסוף אצ"ג','מינץ/רובין','מינץ/שיף מזרח','מינץ/מירסקי','יצחק מירסקי/בנימין מינץ','יצחק מירסקי/אלימלך מליז\'נסק','יצחק מירסקי/שד\' גולדה מאיר','רקנאטי/המשורר אצ"ג','רקנאטי/אידלזון','רקנאטי/בן זאב','הקונגרס הציוני/גולדה','הרואה/שד\' גולדה מאיר','הרואה/ולנשטיין','רמות/סולם יעקב','רמות/מעוז','שיבת ציון/לואי ליפסקי','סילבר/שיבת ציון','סילבר/שכטמן','סילבר/מורגנטאו','הארי טרומן/אבא הלל סילבר','הארי טרומן/יעקב אלעזר','הארי טרומן/גולדה מאיר','צומת רמות/גולדה','צומת רמות/ידין','דרוק/יגאל ידין','האדמו"ר מליובאוויטש/דרוק','האדמו"ר מליובאוויטש/לופיאן','האדמו"ר מליובאוויטש/חזון איש','חזון איש/האדמו"ר מליובאוויטש','חזון איש/הרב בצלאל זולטי','הרב בצלאל זולטי/חזון איש','הרב בצלאל זולטי','הרב בצלאל זולטי/הרב שלמה זלמן דרוק','הרב שלמה זלמן דרוק/הרב בצלאל זולטי','דרוק','דרוק/קהילות יעקב','קהילות יעקב','ברכת אברהם','מאיר חדש/חזון איש','מאיר חדש/אגרות משה','אגרות משה/הרב עוזי קלכהיים','אגרות משה/כהנמן','אגרות משה/חזון איש','חזון איש/הרב רפאל ברוך טולדנו']},
+];
+LINES.forEach(l=>{ const first=l.stops[0]; l.stops=[...new Set(l.stops)].filter(x=>x!=='שיבת ציון/טללים' && !(l.notHere && x===first)); });
+const PER = 4;
+
+/* ---------- timetable model (Moovit: operating hours + frequency per day type) ----------
+   off = minutes from line origin to שיבת ציון/טללים (estimated from stop order & trip length)
+   wk = Sun–Thu, fri = Friday, sat = Motzei Shabbat. Times past 24:00 continue into the night.
+   [peakHeadway, offPeakHeadway]; peak = 06:30–09:30, 15:30–19:00.  est = partly estimated */
+const SCHED = {
+  '63': {off:8,  wk:['05:15','23:10',[30,30]], fri:['05:15','14:40',[20,30]], sat:['18:20','23:00',[20,60]]},
+  '71': {off:13, est:true, wk:['05:30','26:00',[12,15]], fri:['05:30','14:24',[12,12]], sat:['18:30','26:00',[15,15]]},
+  '31': {off:13, wk:['05:30','24:00',[12,15]], fri:['05:30','14:24',[12,12]], sat:['18:30','24:30',[15,15]]},
+  '61': {off:16, wk:['05:30','24:00',[20,20]], fri:['06:00','14:30',[30,30]], sat:['18:20','24:00',[15,30]]},
+  '64': {off:16, est:true, wk:['05:30','24:00',[15,20]], fri:['05:30','14:30',[15,20]], sat:['18:30','24:00',[15,15]]},
+  '81': {off:20, wk:['05:20','24:40',[20,25]], fri:['05:15','14:30',[18,20]], sat:['18:20','26:00',[20,20]]},
+  '64א':{off:14, est:true, wk:['06:30','08:30',[20,20]], fri:null, sat:null},
+  '72': {off:0,  wk:['05:30','24:05',[12,15]], fri:['05:30','14:22',[12,12]], sat:['18:30','24:30',[12,12]]},
+  '62': {off:0,  wk:['05:15','26:00',[7,15]],  fri:['05:15','14:30',[10,12]], sat:['18:36','26:00',[12,15]]},
+  '36': {off:0,  wk:['05:15','24:40',[10,20]], fri:['05:15','13:45',[15,15]], sat:['18:20','24:30',[19,20]]},
+  '516':{off:0,  est:true, wk:['05:00','26:00',[12,20]], fri:['05:00','14:30',[12,20]], sat:['18:30','26:00',[20,20]]},
+  '86': {off:0,  est:true, wk:['05:20','24:00',[15,20]], fri:['05:20','14:30',[15,20]], sat:['18:30','24:00',[15,15]]},
+};
+/* ---------- Ramot stops with real stop codes (research: Extra route lists, Moovit, Markav, Dec 2026) ----------
+   dir: 'out' = toward Ramot junction / city, 'in' = into Ramot.  lines = our 12 lines that stop there */
+const STATIONS = [
+ [138,'מירסקי/מינץ','תחנת מוצא',[36,62,31,71,72,516]],[2599,'מירסקי/מינץ','הורדה בלבד',[36,71,72]],
+ [2792,'שבתאי חזקיה/קהילת אונגוואר','',[36,61,62,31,71]],[140,'שבתאי חזקיה/ועד ארבע הארצות','',[36,61,62,71]],[141,'שבתאי חזקיה/הרא"ה','',[36,61,62,71]],
+ [137,'הרא"ה/ולנשטיין','לכיוון העיר',[61,62,64,71]],[2562,'הרא"ה/ולנשטיין','לכיוון רמות',[61,64,'64א',31]],
+ [142,'ולנשטיין/הרא"ה','',[36,61,31]],[143,'ולנשטיין/ועד ארבע הארצות','',[36,61]],[144,'ולנשטיין/קהילת אונגוואר','',[36,61]],
+ [329,'רמות/סולם יעקב','לכיוון העיר',[61,64,86,31,71]],[336,'רמות/סולם יעקב','לכיוון רמות',[61,64,'64א',31]],
+ [330,'רמות/מעוז','לכיוון העיר',[61,64,86,31,71]],[335,'רמות/מעוז','לכיוון רמות',[61,64,'64א',86,31]],
+ [2609,'טרומן/רמות','לכיוון סילבר',[61,71]],[6285,'טרומן/רמות','לכיוון שד\' רמות',[61,31]],
+ [2611,'טרומן/נרות שבת','לכיוון סילבר',[61,71]],[2588,'טרומן/נרות שבת','לכיוון שד\' רמות',[61,31]],
+ [1289,'אבא הלל סילבר/הארי טרומן','',[61,63,86]],[1195,'הארי טרומן/אבא הלל סילבר','',[61,31]],[1193,'הארי טרומן/אבא הלל סילבר','',[63,86]],
+ [2187,'סילבר/מורגנטאו','לכיוון שיבת ציון',[61,63,86]],[2186,'סילבר/מורגנטאו','לכיוון טרומן',[61,86,31]],
+ [5997,'סילבר/שכטמן','לכיוון שיבת ציון',[61,86]],[9948,'סילבר/שכטמן','לכיוון טרומן',[61,86,31]],
+ [2190,'שיבת ציון/סילבר','לכיוון העיר',[61,64,31]],[2183,'סילבר/שיבת ציון','',[61,86,31]],
+ [332,'שיבת ציון/טללים','לכיוון העיר',[61,64,31,71,63,81]],[333,'שיבת ציון/טללים','לכיוון רמות',[61,'64א',31]],
+ [331,'שיבת ציון/לואי ליפסקי','',[86]],[334,'שיבת ציון/שירת הים','לכיוון רמות',['64א',86]],
+ [2722,'שיבת ציון/גולדה','לכיוון העיר',[61,64,31]],[4179,'שיבת ציון/גולדה','לכיוון רמות',[61,64,'64א',31]],
+ [1417,'יעקב אלעזר/הארי טרומן','',[63,81]],[1705,'יעקב אלעזר/הארי טרומן','',[81]],[1190,'יעקב אלעזר/קאנטרי רמות','',[63,81]],[1188,'יעקב אלעזר','',[63,81]],
+ [1187,'יעקב אלעזר א','',[81]],[1189,'יעקב אלעזר ב','',[81]],[1191,'יעקב אלעזר ג','',[81]],
+ [2264,'הארי טרומן/גולדה מאיר','לכיוון רמות',[63,86]],[2267,'הארי טרומן/גולדה מאיר','לכיוון העיר',[81,86]],
+ [2265,'הארי טרומן/יעקב אלעזר','לכיוון רמות',[63,81,86]],[2266,'הארי טרומן/יעקב אלעזר','לכיוון העיר',[86]],
+ [4009,'צומת רמות/גולדה','לכיוון העיר',[36,61,62,64,86]],[5130,'צומת רמות/גולדה','לכיוון רמות',[36,61,64,'64א',72,81,86,516]],
+ [3035,'צומת רמות/ידין','',[61,86]],
+ [145,'מינץ/מירסקי','לכיוון גולדה',[36,62]],[146,'מינץ/מירסקי','לכיוון מירסקי',[36,62,516]],
+ [147,'מינץ/שיף מזרח','לכיוון גולדה',[36,62]],[148,'מינץ/שיף מזרח','לכיוון מירסקי',[36,62,64,516]],
+ [149,'מינץ/רובין','לכיוון גולדה',[36,62,64]],[150,'מינץ/רובין','לכיוון מירסקי',[36,62,64,516]],
+ [828,'יצחק מירסקי/בנימין מינץ','לכיוון מירסקי',[61,72]],[720,'יצחק מירסקי/בנימין מינץ','לכיוון גולדה',[61,72]],
+ [885,'יצחק מירסקי/אלימלך מליז\'נסק','לכיוון מירסקי',[61,72]],[877,'יצחק מירסקי/אלימלך מליז\'נסק','לכיוון גולדה',[61,72]],
+ [904,'יצחק מירסקי/שד\' גולדה מאיר','לכיוון מירסקי',[61,72]],[906,'יצחק מירסקי/שד\' גולדה מאיר','לכיוון גולדה',[61,72]],
+ [73,'שד\' גולדה מאיר/המשורר אצ"ג','',[36,61,62,63]],[4007,'שד\' גולדה מאיר/אברהם רקנאטי','',[63]],[5132,'שד\' גולדה מאיר/יצחק מירסקי','',[36,61,62,516]],
+ [151,'רקנאטי/המשורר אצ"ג','לכיוון העיר',[36,62,64,72]],[318,'רקנאטי/המשורר אצ"ג','לכיוון רמות',[36,62,72]],
+ [152,'רקנאטי/אידלזון','לכיוון העיר',[36,62,64,72]],[317,'רקנאטי/אידלזון','לכיוון רמות',[36,62,64,72]],
+ [153,'רקנאטי/בן זאב','לכיוון העיר',[36,62,72]],[316,'רקנאטי/בן זאב','לכיוון רמות',[36,62,72]],
+ [2556,'רקנאטי/זרחי','לכיוון העיר',[61,62,72]],[2554,'רקנאטי/זרחי','לכיוון רמות',[61,62,72]],
+ [345,'הקונגרס הציוני/גולדה','',[36,61]],[315,'הקונגרס הציוני/רקנאטי','',[36,61]],
+ [9855,'קניון רמות/גולדה מאיר','לכיוון העיר',[36,61,516]],[5131,'מרכז מסחרי/גולדה','לכיוון רמות',[36,61,516]],
+ [6011,'הרא"ה/שד\' גולדה מאיר','',[64]],[3018,'הרא"ה/שד\' גולדה מאיר','',[64]],[3593,'אסירי ציון/צונדק','',[61]],
+ [2387,'צונדק/נלסון גליק','לכיוון העיר',[61,62,72]],[2389,'צונדק/נלסון גליק','לכיוון רמות',[61,62]],
+ [2202,'צונדק/אשכולי','לכיוון העיר',[61,62,72]],[3594,'צונדק/אשכולי','לכיוון רמות',[61,62]],
+ [2203,'צונדק/ראובן מס','לכיוון העיר',[61,62,72]],[2245,'צונדק/ראובן מס','לכיוון רמות',[61,62]],
+ [2217,'צונדק/עליית הנוער','לכיוון העיר',[61,62,72]],[2236,'צונדק/עליית הנוער','לכיוון רמות',[61,62]],
+ [2558,'צונדק/אסירי ציון','לכיוון רמות',[61,62]],
+ [2563,'יגאל אלון/ש"י','לכיוון העיר',[61,62,72]],[2263,'יגאל אלון/ש"י','לכיוון רמות',[61,62]],
+ [2262,'יגאל אלון/דרך החורש','לכיוון העיר',[61,62,72]],[3483,'יגאל אלון/דרך החורש','לכיוון רמות',[61,62]],
+ [3592,'יגאל אלון/שד\' גולדה מאיר','לכיוון העיר',[61,62,72]],[3591,'יגאל אלון/שד\' גולדה מאיר','לכיוון רמות',[61,62]],
+ [1183,'מסוף אצ"ג','תחנה תפעולית',[61,63,64]],[4090,'מסוף רמות/מירסקי','',[62]],
+].map(([code,name,dir,lines])=>({code,name,dir,lines:lines.map(String)}));
+let currentStation = STATIONS.find(x=>x.code===332);
+
+/* show only the lines that stop here; destinations = stops after this station when it's on the stored route */
+const norm = t => t.replace(/הרא"ה/g,'הרואה').replace(/קאנטרי רמות/,'רמות קאנטרי קלאב');
+function setStation(st){
+  currentStation = st;
+  LINES.forEach(l=>{
+    if(!l.base) l.base = l.stops.slice();
+    const sched = SCHED[String(l.n)];
+    l.active = st.lines.includes(String(l.n));
+    const idx = l.base.findIndex(x => norm(st.name)===x);
+    l.stops = idx>=0 ? l.base.slice(idx+1) : l.base.slice();
+    l.off = idx>=0 ? Math.round(sched.off + (idx+1)*1.2) : sched.off;
+  });
+  const [a,b] = st.name.split('/');
+  $('stName').textContent = b ? a+' - '+b : a;
+  $('stCode').textContent = st.code;
+  state.page = 0;
+  updateEtas(); reset();
+}
+const toMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const dayKey = d => d===6 ? 'sat' : d===5 ? 'fri' : 'wk';
+function departures(n, dow){
+  const c = SCHED[n][dayKey(dow)]; if(!c) return [];
+  const out=[], end=toMin(c[1]); let t=toMin(c[0]);
+  while(t<=end){ out.push(t); const peak=(t>=390&&t<570)||(t>=930&&t<1140); t += peak?c[2][0]:c[2][1]; }
+  return out;
+}
+/* minutes from now until the next scheduled arrival at this stop (null = no service in the next 2 days) */
+function nextArrival(n, now=new Date(), off=SCHED[String(n)].off){
+  const m = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60, dow = now.getDay();
+  let best = null;
+  for(let k=-1; k<=2; k++){                       // yesterday's late night … day after tomorrow
+    const base = k*1440, d = (dow+k+7)%7;
+    for(const t of departures(String(n), d)){
+      const a = t + off + base;
+      if(a >= m - 0.5){ if(best===null || a<best) best=a; break; }
+    }
+  }
+  return best===null ? null : best - m;
+}
+function updateEtas(){
+  const now = new Date();
+  LINES.forEach(l => {
+    const mins = nextArrival(l.n, now, l.off);
+    l.eta = mins===null ? null : Math.max(0, Math.round(mins));
+    l.at = mins===null ? null : new Date(now.getTime() + mins*60000);
+  });
+}
+const hhmm = d => d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const arrowDown = '<svg class="tiny-arrow" viewBox="0 0 16 18"><path d="M8 1v14M2 9l6 7 6-7" stroke="currentColor" stroke-width="3" fill="none"/></svg>';
+const check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke-width="2" fill="none"/></svg>';
+let state = {line:null, stop:null, typed:'', page:0};
+let resetTimer=null;
+
+function fit(){
+  const s = Math.min(innerWidth/1366, innerHeight/1024);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`; stage._scale = s;
+}
+addEventListener('resize', fit); fit();
+
+function tick(){
+  const d=new Date();
+  $('clk').textContent = d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',hour12:false});
+  $('date').textContent = d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'2-digit'});
+}
+tick(); setInterval(tick, 10000);
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ---------- line cards ---------- */
+function etaHTML(l){
+  if(l.eta===null) return `<div class="eta"><div class="bar" style="width:100%;background:#d9dde8;justify-content:center">אין שירות כעת</div></div>`;
+  if(l.eta<=1) return `<div class="eta near"><div class="bar">בקרבת התחנה ${arrowDown}</div></div>`;
+  if(l.eta>90) return `<div class="eta near"><div class="bar" style="background:#d9dde8">ב-<b>${hhmm(l.at)}</b></div></div>`;
+  const w = Math.max(28, 100 - l.eta*4);
+  return `<div class="eta"><div class="bar" style="width:${w}%"><b>${l.eta}</b> דקות</div></div>`;
+}
+function renderLines(){
+  const order = LINES.map((l,i)=>i).filter(i=>LINES[i].active!==false).sort((a,b)=>{
+    const ea=LINES[a].eta, eb=LINES[b].eta;
+    if(ea===null && eb===null) return 0; if(ea===null) return 1; if(eb===null) return -1;
+    return ea-eb;
+  });
+  $('lines').innerHTML = order.map(i=>{ const l=LINES[i]; return `
+    <button class="card ${state.line===i?'picked':''} ${state.line!==null&&state.line!==i?'dim':''}" data-i="${i}">
+      <div class="num" ${String(l.n).length>2?'style="font-size:84px;margin-top:40px"':''}>${l.n}</div><div class="dest">${l.dest}</div>${etaHTML(l)}
+    </button>`; }).join('');
+  $('lines').querySelectorAll('.card').forEach(c=>c.onclick=()=>pickLine(+c.dataset.i));
+  const max = Math.max(0, Math.ceil(order.length/PER)-1);
+  if(!order.length) $('lines').innerHTML='<div style="color:#fff;font-size:30px;font-weight:300;padding:80px 20px">אין קווים במערכת שעוצרים בתחנה זו</div>';
+  $('lines').style.transform = `translateX(${state.page*1104}px)`;
+  $('next').hidden = state.page>=max;
+  $('prev').hidden = state.page<=0;
+}
+$('next').onclick=()=>{state.page++;renderLines()};
+$('prev').onclick=()=>{state.page--;renderLines()};
+
+/* recompute from timetable every minute */
+function minuteTick(){ updateEtas(); renderLines(); refreshMini(); setTimeout(minuteTick, 60000 - Date.now()%60000 + 50); }
+setTimeout(minuteTick, 60000 - Date.now()%60000 + 50);
+function refreshMini(){ if(state.line===null) return; const m=document.querySelector('#col1 .mini'); if(m) m.innerHTML=miniHTML(LINES[state.line]); document.querySelectorAll('.res-mini').forEach(e=>{ if(e.innerHTML) e.innerHTML=miniHTML(LINES[state.line]); }); }
+
+function miniHTML(l){
+  return `<div class="num" ${String(l.n).length>2?'style="font-size:66px;margin-top:30px"':''}>${l.n}</div><div class="dest">${l.dest}</div>
+    <div class="foot">${l.eta===null?'אין שירות כעת':l.eta<=1?'בקרבת התחנה '+arrowDown:l.eta>90?'ב-'+hhmm(l.at):l.eta+' דקות'}</div>`;
+}
+
+/* ---------- steps ---------- */
+function setStep(n){ // n = current step (1..3), 4 = all done
+  ['s1','s2','s3'].forEach((id,i)=>{
+    const el=$(id), k=i+1;
+    el.className = 'step ' + (k<n?'done':(k===n?'':'todo'));
+    el.querySelector('.c').innerHTML = k<n?check:k;
+  });
+  document.querySelector('.sw.c1').classList.toggle('past', n>1); $('col1').classList.toggle('past', n>1);
+  document.querySelector('.sw.c2').classList.toggle('past', n>2); document.querySelector('.col2').classList.toggle('past', n>2);
+  document.querySelector('.col2').classList.toggle('todoc', n<2); $('col3').classList.toggle('todoc', n<3);
+  ['l1','l2','l3'].forEach((id,i)=>{ $(id).classList.toggle('on', n>i+1); $(id).classList.toggle('cur', n===i+1); });
+  $('l1').classList.toggle('on', n>1);
+  $('l2').classList.toggle('on', n>2);
+  $('l3').classList.toggle('on', n>3);
+}
+
+function pickLine(i){
+  if(LINES[i].eta===null){ toast('קו '+LINES[i].n+' לא פועל כעת לפי לוח הזמנים'); return; }
+  if($('saving').classList.contains('show')||$('done').classList.contains('show')) return;
+  state.line=i; state.stop=null; state.typed='';
+  renderLines();
+  $('col1').innerHTML = `<div class="mini">${miniHTML(LINES[i])}</div>`;
+  $('field').classList.remove('disabled');
+  renderField(); setStep(2);
+  $('col3').classList.add('off');
+  openKeyboard();
+}
+
+/* ---------- destination field ---------- */
+function renderField(){
+  const f=$('fval');
+  if(state.stop){ f.innerHTML=`<span class="chosen">${state.stop}</span>`; return; }
+  const focus = stage.classList.contains('typing');
+  f.innerHTML = state.typed
+    ? `<span>${state.typed}</span>${focus?'<span class="caret"></span>':''}`
+    : `${focus?'<span class="caret"></span>':''}<span class="ph">בחר תחנת ירידה</span>`;
+  $('field').classList.toggle('focus', focus);
+}
+function renderSuggest(){
+  const box=$('suggest');
+  if(state.line===null || state.stop || !stage.classList.contains('typing')){ box.classList.remove('open'); return; }
+  const list = LINES[state.line].stops.filter(s=>s.includes(state.typed.trim()));
+  box.innerHTML = list.length ? list.map(s=>`<button>${s}</button>`).join('') : '<div class="none">לא נמצאה תחנה בקו זה</div>';
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>pickStop(b.textContent));
+  box.classList.add('open');
+}
+$('field').onclick=()=>{ state.stop=null; openKeyboard(); setStep(2); $('col3').classList.add('off'); };
+
+function pickStop(s){
+  state.stop=s; closeKeyboard(); renderField(); setStep(3);
+  $('col3').classList.remove('off');
+}
+
+/* ---------- keyboard ---------- */
+const ROWS = [
+  [['/','1'],['\'','2'],['ק','3'],['ר','4'],['א','5'],['ט','6'],['ו','7'],['ן','8'],['ם','9'],['פ','0'],['BS']],
+  [['ש'],['ד'],['ג'],['כ'],['ע'],['י'],['ח'],['ל'],['ך'],['ף'],['ENTER']],
+  [['SHIFT'],['ז'],['ס'],['ב'],['ה'],['נ'],['מ'],['צ'],['ת'],['ץ'],['SHIFT']],
+  [['123'],[','],['SPACE'],['EMO'],['.'],['123']],
+];
+function buildKB(){
+  $('kb').innerHTML = ROWS.map(r=>`<div class="krow">${r.map(([k,s])=>{
+    if(k==='BS') return `<button class="key gray" data-k="BS"><svg viewBox="0 0 36 36"><path d="M12 9h18v18H12L4 18z"/><path d="M17 14l8 8M25 14l-8 8"/></svg></button>`;
+    if(k==='ENTER') return `<button class="key blue" data-k="ENTER"><svg viewBox="0 0 36 36"><path d="M6 18h24M22 10l8 8-8 8"/></svg></button>`;
+    if(k==='SHIFT') return `<button class="key gray" data-k=""><svg viewBox="0 0 36 36"><path d="M18 6L6 19h7v10h10V19h7z"/></svg></button>`;
+    if(k==='SPACE') return `<button class="key space" data-k=" "></button>`;
+    if(k==='EMO') return `<button class="key gray" data-k=""><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="12"/><circle cx="14" cy="15" r="1"/><circle cx="22" cy="15" r="1"/><path d="M12 21c3 4 9 4 12 0"/></svg></button>`;
+    if(k==='123') return `<button class="key gray" data-k="" style="font-size:26px">?123</button>`;
+    return `<button class="key ${k===','||k==='.'?'gray':''}" data-k="${k}">${s?`<sup>${s}</sup>`:''}${k}</button>`;
+  }).join('')}</div>`).join('');
+  $('kb').querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));
+}
+function press(k){
+  if(k==='BS') state.typed = state.typed.slice(0,-1);
+  else if(k==='ENTER'){
+    const list = LINES[state.line].stops.filter(s=>s.includes(state.typed.trim()));
+    if(list.length) pickStop(list[0]); else toast('לא נמצאה תחנה בקו זה');
+    return;
+  }
+  else if(k) state.typed += k;
+  renderField(); renderSuggest();
+}
+function openKeyboard(){ stage.classList.add('typing'); renderField(); renderSuggest(); }
+function closeKeyboard(){ stage.classList.remove('typing'); renderSuggest(); }
+
+/* ---------- Rav-Kav validation ---------- */
+let tapping=false;
+function rectInStage(el){
+  const r=el.getBoundingClientRect(), sr=stage.getBoundingClientRect(), k=stage._scale||1;
+  return {x:(r.left-sr.left)/k, y:(r.top-sr.top)/k, w:r.width/k, h:r.height/k};
+}
+$('ravkav').onclick=()=>{
+  if(!state.stop || tapping) return;
+  tapping=true;
+  const target=$('ravkav'), t=rectInStage(target);
+  const card=document.createElement('div');
+  card.className='flycard';
+  const digits=Array.from({length:10},()=>Math.floor(Math.random()*10)).join('');
+  const last4=digits.slice(-4);
+  card.innerHTML='<img src="assets/ravkav-logo.png" alt=""><span class="chip"></span><span class="cno">'+digits.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3')+'</span>';
+  stage.appendChild(card);
+  // land centered on the marked spot
+  const tx=t.x+(t.w-150)/2, ty=t.y+(t.h-94)/2;
+  card.style.left=tx+'px'; card.style.top=ty+'px';
+  const fly=card.animate([
+    {transform:'translate(420px,520px) rotate(-28deg) scale(1.25)',opacity:0},
+    {transform:'translate(160px,140px) rotate(-12deg) scale(1.15)',opacity:1,offset:.45},
+    {transform:'translate(0,-14px) rotate(0) scale(1.05)',offset:.85},
+    {transform:'translate(0,0) rotate(0) scale(1)'}
+  ],{duration:900,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+  fly.onfinish=()=>{
+    target.classList.add('hit');                                  // snap / "beep"
+    card.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:220});
+    setTimeout(()=>{
+      target.classList.add('ok');
+      const out=card.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:380,easing:'ease-in',fill:'forwards'});
+      out.onfinish=()=>{ card.remove(); setTimeout(()=>{ target.classList.remove('hit','ok'); tapping=false; validated(last4); },350); };
+    },550);
+  };
+};
+function validated(cid){
+  document.querySelectorAll('.cid').forEach(e=>e.textContent=cid);
+  document.querySelectorAll('.res-mini').forEach(e=>e.innerHTML=miniHTML(LINES[state.line]));
+  $('flow').style.display='none';
+  $('saving').classList.add('show');
+  setTimeout(()=>{
+    $('saving').classList.remove('show');
+    $('done').classList.add('show');
+    $('restart').classList.add('show');
+    let left=12; $('rsec').textContent=left; $('rbar').style.width='100%';
+    resetTimer=setInterval(()=>{ left--; $('rsec').textContent=left; $('rbar').style.width=Math.max(38,left/12*100)+'%'; if(left<=0) reset(); },1000);
+  },2200);
+}
+$('restart').onclick=reset;
+
+function reset(){
+  clearInterval(resetTimer);
+  state={line:null, stop:null, typed:'', page:0};
+  $('saving').classList.remove('show'); $('done').classList.remove('show');
+  $('restart').classList.remove('show');
+  $('flow').style.display='';
+  $('col1').innerHTML = `<div class="hint"><svg viewBox="0 0 34 40"><path d="M17 38V4M4 16L17 3l13 13"/></svg><div>בחר קו<br>אוטובוס רצוי</div></div>`;
+  $('field').classList.add('disabled');
+  $('col3').classList.add('off');
+  closeKeyboard(); renderField(); setStep(1); renderLines();
+}
+
+/* close keyboard when tapping the cards area while typing */
+$('content').addEventListener('click',e=>{
+  if(stage.classList.contains('typing') && !e.target.closest('.col2') && !e.target.closest('.card')) closeKeyboard(), renderField();
+});
+
+
+/* ---------- station picker ---------- */
+let pTyped='';
+function renderPicker(){
+  $('pcode').innerHTML = pTyped ? pTyped : '<span class="ph2">לדוגמה 332</span>';
+  const list = STATIONS.filter(st => !pTyped || String(st.code).startsWith(pTyped));
+  $('plist').innerHTML = list.length ? list.map(st=>`
+    <button class="prow ${st===currentStation?'cur':''}" data-c="${st.code}">
+      <b>${st.code}</b>
+      <span class="pn">${st.name}${st.dir?`<small>${st.dir}</small>`:''}</span>
+      <span class="chips">${st.lines.map(n=>`<i>${n}</i>`).join('')}</span>
+    </button>`).join('') : '<div class="pempty">לא נמצאה תחנה ברמות עם המספר הזה</div>';
+  $('plist').querySelectorAll('.prow').forEach(r=>r.onclick=()=>{
+    setStation(STATIONS.find(x=>x.code===+r.dataset.c)); closePicker();
+  });
+}
+function buildPad(){
+  const keys=['1','2','3','4','5','6','7','8','9','C','0','BS'];
+  $('pad').innerHTML = keys.map(k=> k==='C' ? '<button class="g" data-k="C">נקה</button>'
+    : k==='BS' ? '<button class="g" data-k="BS"><svg viewBox="0 0 36 36" width="36" height="36" style="stroke:currentColor;fill:none;stroke-width:2"><path d="M12 9h18v18H12L4 18z"/><path d="M17 14l8 8M25 14l-8 8"/></svg></button>'
+    : `<button data-k="${k}">${k}</button>`).join('');
+  $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='C') pTyped=''; else if(k==='BS') pTyped=pTyped.slice(0,-1); else if(pTyped.length<5) pTyped+=k;
+    renderPicker();
+    const exact = STATIONS.find(x=>String(x.code)===pTyped);
+    if(exact && !STATIONS.some(x=>x!==exact && String(x.code).startsWith(pTyped))){ setStation(exact); closePicker(); }
+  });
+}
+function openPicker(){ pTyped=''; renderPicker(); $('picker').classList.add('open'); }
+function closePicker(){ $('picker').classList.remove('open'); }
+$('stationBtn').onclick=openPicker;
+$('pclose').onclick=closePicker;
+$('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
+
+buildKB(); buildPad(); setStation(currentStation);
+</script>
+</body>
+</html>

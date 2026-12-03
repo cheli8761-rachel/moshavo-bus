@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מושבו | שומרים לך מושב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: calm, civic, confident — the kiosk's own voice.
+     IDEA: the page behaves like the bus-stop kiosk itself: line cards, yellow arrival bars, the 3-step strip.
+     PICTURE: the live mockup GIF in the hero; the arriving-line card; the real kiosk to try.
+     COLOUR and TYPE: navy #0d2266 field with the kiosk pattern, white cards, one yellow #e7b938 accent; Assistant + Montserrat numerals.
+     LAYOUT: full-width navy bands, white card rows, a light band for reading sections. */
+  :root{--navy:#0d2266;--panel:#0a2470;--ink:#0b1f5c;--yellow:#e7b938;--grey:#9aa6c9;--paper:#f4f6fb}
+  *{box-sizing:border-box;min-width:0;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{font:17px/1.6 'Afek DL v2 AAA','Assistant',sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+  .num{font-family:'Montserrat',sans-serif;font-weight:800;letter-spacing:-1px}
+  h1,h2,h3{font-weight:300;line-height:1.1;text-wrap:balance}
+  h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+  .kicker{color:var(--yellow);font-weight:600;font-size:20px;margin-bottom:8px}
+  .lead{font-size:19px;max-width:62ch}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:26px 26px 6px 6px;font-weight:600;font-size:18px;text-decoration:none;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:focus-visible,.navlinks a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  .btn{position:relative;overflow:hidden;isolation:isolate}
+  .btn::before{content:"";position:absolute;inset:0 0 0 auto;width:0;background:var(--yellow);z-index:-1;transition:width .9s cubic-bezier(.4,0,.2,1)}
+  .btn:hover::before,.btn:focus-visible::before{width:100%}
+  .btn.primary{background:#fff;color:var(--navy);box-shadow:0 0 0 1.5px rgba(13,34,102,.12)}
+  .btn.ghost{border:1.5px solid rgba(255,255,255,.75);color:#fff;transition:transform .15s,color .3s .25s,border-color .3s}
+  .btn.ghost::before{background:#fff}
+  .btn.ghost:hover,.btn.ghost:focus-visible{color:var(--navy);border-color:#fff}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- top bar -->
+<style>
+  .top{position:sticky;top:0;z-index:10;background:#fff;box-shadow:0 1px 0 #e3e7f1}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:20px;text-decoration:none}
+  .brand i{width:38px;height:38px;border-radius:12px 12px 3px 3px;background:var(--navy);color:#fff;display:grid;place-items:center;font-style:normal;font:800 16px 'Montserrat',sans-serif}
+  .navlinks{display:flex;gap:22px;font-size:17px}
+  .navlinks a{text-decoration:none}
+  .navlinks a{position:relative;transition:color .2s}
+  .navlinks a:hover,.navlinks a.cur{color:#d9a21e}
+  .navlinks a.cur{font-weight:600}
+  .navlinks a::after{content:"";position:absolute;right:0;left:0;bottom:-6px;height:2px;background:var(--yellow);transform:scaleX(0);transition:transform .3s}
+  .navlinks a.cur::after{transform:scaleX(1)}
+  .brand{flex-direction:row;align-items:flex-end;gap:12px;line-height:1}
+  .brand .bs{padding-bottom:3px}
+  .brand .bn{font-family:'Assistant',sans-serif;font-weight:700;font-size:24px;color:var(--yellow);letter-spacing:-.3px;background:var(--navy);border-radius:20px 20px 5px 5px;padding:5px 18px 6px;transition:transform .15s}
+  .brand:hover .bn{transform:translateY(-1px)}
+  .brand .bs{font-size:15px;font-weight:600;color:var(--navy)}
+  footer .brand{text-decoration:none}
+  footer .brand .bn{background:#fff;color:var(--navy)}
+  footer .brand .bs{color:#fff}
+  .fbrand{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .top .btn{min-height:42px;padding:0 20px;font-size:16px}
+  .hdr{display:flex;align-items:center;gap:26px}
+  @media(max-width:720px){.navlinks{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="bn">מושבו</span><span class="bs">שומרים לך מושב</span></a>
+    <div class="hdr"><nav class="navlinks" aria-label="ניווט">
+      <a href="#how">איך זה עובד</a>
+      <a href="#times">זמני הגעה</a>
+      <a href="#who">למי זה מיועד</a>
+      <a href="#try">לנסות בעצמך</a>
+    </nav>
+    <a class="btn primary" href="operators.html">למפעילים</a></div>
+  </div>
+</header>
+
+<!-- hero -->
+<style>
+  .hero{background:var(--navy) url(assets/bg.png) center/1366px auto;color:#fff;padding:clamp(40px,6vw,84px) 0 clamp(48px,6vw,90px)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+  .hero h1{font-size:clamp(38px,4.4vw,60px);margin:6px 0 18px}
+  .hero h1 em{font-style:normal;color:var(--yellow)}
+  .hero .lead{color:#dfe5f6}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+  .tag{display:inline-block;font-size:15px;color:var(--grey);border:1px solid rgba(154,166,201,.5);border-radius:20px;padding:4px 14px}
+  .shot{border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45);background:#1b2026;aspect-ratio:1190/727}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover}
+  @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+
+      <h1>הנוסע שומר מקום<br><em>עוד לפני שהאוטובוס מגיע</em></h1>
+      <p class="lead">עמדת מגע בתחנה: בוחרים קו, בוחרים תחנת ירידה ומצמידים את הרב-קו. המושב שמור, והנסיעה מתוקפת באותה פעולה.</p>
+      <div class="cta">
+        <a class="btn primary" href="#try">לנסות את העמדה</a>
+        <a class="btn ghost" href="#how">איך זה עובד</a>
+      </div>
+    </div>
+    <div class="shot"><img src="assets/kiosk-demo.gif" alt="הדגמה: עמדת שמירת המקום בתחנת אוטובוס, מבחירת קו ועד אישור"></div>
+  </div>
+</section>
+
+<!-- problem -->
+<style>
+  .band{padding:clamp(48px,6vw,88px) 0}
+  .problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+  .problem p+p{margin-top:12px}
+  .problem .wrap{align-items:center}
+  .ph{position:relative;margin:0 0 40px}
+  .ph img{display:block;width:100%;aspect-ratio:1376/860;object-fit:cover;border-radius:30px 30px 8px 8px;box-shadow:0 24px 60px rgba(11,31,92,.25)}
+  .wait{position:absolute;z-index:2;top:22px;left:22px;display:flex;align-items:center;gap:12px;background:var(--yellow);color:var(--ink);border-radius:20px 20px 4px 4px;padding:10px 18px;font-size:15px;line-height:1.25;font-weight:600}
+  .wait .num{font-size:36px}
+  .quote{position:relative;z-index:2;margin:-70px 28px 0 0;background:#fff;border-radius:28px 28px 6px 6px;padding:24px 28px;box-shadow:0 16px 40px rgba(11,31,92,.18);font-size:21px;line-height:1.4;max-width:440px}
+  .quote b{color:#3a56b8;font-weight:600}
+  @media(max-width:860px){.problem .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band problem">
+  <div class="wrap">
+    <div>
+      <h2>עולים לאוטובוס בלי לדעת אם יהיה איפה לשבת</h2>
+      <p class="lead">מי שזקוק למקום ישיבה, כמו מבוגרים, הורים עם ילדים או נוסעים בנסיעה ארוכה, מגלה רק בתוך האוטובוס שאין מקום. ואז הוא נשאר לעמוד, או מוותר ומחכה לאוטובוס הבא.</p>
+    </div>
+    <figure class="ph">
+      <img src="assets/waiting.jpg" alt="נוסעים עומדים צפופים בתחנה ומחכים לעלות לאוטובוס">
+      <figcaption class="wait"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>עוד המתנה,<br>ועוד אוטובוס מלא</span></figcaption>
+      <div class="quote">המטרה: <b>שלוש פעולות</b> בעמדה שכבר נמצאת בתחנה, בלי אפליקציה, בלי הרשמה, עם כרטיס הרב-קו שכבר נמצא בכיס.</div>
+    </figure>
+  </div>
+</section>
+
+<!-- how it works -->
+<style>
+  .how{background:var(--navy) url(assets/bg-tall.jpg) center/cover;color:#fff;overflow:clip visible}
+  .flow{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);margin-top:20px}
+  .texts{padding:10vh 0;position:relative}
+  .rail{position:absolute;right:28px;top:calc(10vh + 36vh);bottom:calc(10vh + 36vh);width:2px;background:rgba(255,255,255,.14);border-radius:2px}
+  .rail i{position:absolute;top:0;right:0;width:100%;height:var(--p,0%);background:linear-gradient(var(--yellow),#f3d27a);box-shadow:0 0 14px rgba(231,185,56,.7);transition:height .2s linear}
+  .st{position:relative;min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .5s}
+  .st.on,.st.done{opacity:1}.st.done{opacity:.55}
+  .st::after{content:attr(data-n);position:absolute;right:-130px;top:38%;transform:translateY(-50%) translateX(20px);font:800 clamp(180px,20vw,300px)/1 'Montserrat',sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(231,185,56,.38);pointer-events:none;opacity:0;transition:opacity .7s,transform .7s}
+  .st.on::after{opacity:1;transform:translateY(-50%)}
+  .st h3{position:relative;z-index:1;display:flex;align-items:center;gap:20px;color:var(--yellow);font-size:clamp(32px,3.6vw,48px);font-weight:300;margin-bottom:16px}
+  .circ{flex:none;width:58px;height:58px;border:2px solid var(--yellow);border-radius:50%;display:grid;place-items:center;font:700 24px 'Montserrat',sans-serif;background:var(--navy);transition:background .4s,color .4s,box-shadow .4s}
+  .st.on .circ{background:var(--yellow);color:var(--navy);box-shadow:0 0 0 8px rgba(231,185,56,.18)}
+  .st.done .circ{font-size:0}.st.done .circ::before{content:"";width:16px;height:9px;border:solid var(--yellow);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+  .st p{position:relative;z-index:1;padding-right:78px;font-size:20px;color:#dfe5f6;max-width:44ch}
+  .stage{position:sticky;top:calc(50vh - min(17vw,230px) - 24px);height:fit-content;margin:10vh 0;perspective:1400px}
+  .stage::before{content:"";position:absolute;inset:-12% -8%;background:radial-gradient(closest-side,rgba(231,185,56,.28),transparent 70%);filter:blur(20px);pointer-events:none}
+  .count{position:relative;display:inline-flex;align-items:baseline;gap:6px;margin-bottom:18px;padding:6px 16px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-size:16px;color:#dfe5f6}
+  .count b{font:800 22px 'Montserrat',sans-serif;color:var(--yellow)}
+  .stack{position:relative;margin-bottom:60px;transform-style:preserve-3d}
+  .scard,.mcard{margin:0;background:#fff;padding:10px;border-radius:26px 26px 12px 12px;overflow:hidden;box-shadow:0 -10px 50px rgba(2,8,30,.45)}
+  .scard{position:absolute;top:0;left:0;right:0;transform:translateY(calc(var(--i) * 26px + 70%)) rotateX(-18deg) scale(.94);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .6s}
+  .scard[data-i="0"]{position:relative}
+  .scard.in{transform:translateY(calc(var(--i) * 26px)) rotateX(0) scale(1);opacity:1}
+  .scard.in.under{filter:brightness(.55)}
+  .scard img,.mcard img{display:block;width:100%;aspect-ratio:1366/980;object-fit:cover;object-position:top;border-radius:16px 16px 0 0}
+  .bar{position:relative;background:#efe3bd;color:var(--ink);font-weight:600;padding:12px 20px;font-size:18px;overflow:hidden;border-radius:0 0 6px 6px}
+  .bar::before{content:"";position:absolute;inset:0;width:0;background:var(--yellow);transition:width 2.6s cubic-bezier(.4,0,.2,1) .5s}
+  .in .bar::before{width:100%}
+  .bar span{position:relative;color:var(--ink)}
+  .mcard{display:none}
+  @media(max-width:860px){.rail,.st::after{display:none}.st p{padding-right:0}.flow{grid-template-columns:1fr}.stage{display:none}.st{min-height:0;opacity:1;padding:28px 0}.mcard{display:block;margin-top:22px}}
+</style>
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>שלושה שלבים, בשורה אחת על המסך</h2>
+    <div class="flow">
+      <div class="texts"><div class="rail"><i></i></div>
+      <div class="st" data-i="0" data-n="1">
+        <h3><span class="circ">1</span>בחירת קו</h3>
+        <p>בוחרים את הקו הרצוי מתוך כרטיסי הקווים שעוצרים בתחנה. הכרטיסים מסודרים לפי זמן ההגעה, והקו הקרוב ביותר מופיע ראשון מימין.</p>
+        <figure class="mcard"><img src="assets/step1.jpg" alt="מסך העמדה בשלב בחירת קו" loading="lazy"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
+      </div>
+      <div class="st" data-i="1" data-n="2">
+        <h3><span class="circ">2</span>בחירת תחנת ירידה</h3>
+        <p>מקלדת עברית עולה על המסך, ורשימת התחנות של הקו מסתננת תוך כדי הקלדה. לחיצה על תחנה בוחרת אותה.</p>
+        <figure class="mcard"><img src="assets/step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה" loading="lazy"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
+      </div>
+      <div class="st" data-i="2" data-n="3">
+        <h3><span class="circ">3</span>הצמדת רב-קו</h3>
+        <p>מצמידים את כרטיס הרב-קו לסימון. הנסיעה מתוקפת, המקום נשמר, ועל המסך מופיעות הספרות האחרונות של הכרטיס לאישור.</p>
+        <figure class="mcard"><img src="assets/step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו" loading="lazy"><div class="bar"><span>המקום שמור לך!</span></div></figure>
+      </div>
+      </div>
+      <div class="stage"><div class="stack">
+          <figure class="scard" data-i="0" style="--i:0"><img src="assets/step1.jpg" alt="מסך העמדה בשלב בחירת קו"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
+          <figure class="scard" data-i="1" style="--i:1"><img src="assets/step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
+          <figure class="scard" data-i="2" style="--i:2"><img src="assets/step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו"><div class="bar"><span>המקום שמור לך!</span></div></figure>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- arrival times -->
+<style>
+  .times .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+  .times .card{max-width:380px;justify-self:center;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(11,31,92,.2)}
+  .times .card img{display:block;width:100%;height:auto}
+  .facts{list-style:none;margin-top:20px;display:grid;gap:12px}
+  .facts li{background:#fff;border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:baseline}
+  .facts li{transition:background .25s,transform .25s,box-shadow .25s}
+  .facts li{cursor:pointer}
+  .facts li.sel{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+  .facts li:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  #stateImg{transition:opacity .25s}
+  .facts li:hover{background:var(--yellow);transform:translateX(-6px);box-shadow:0 10px 24px rgba(231,185,56,.35)}
+  .facts li b{font:800 20px 'Montserrat',sans-serif;color:var(--ink);min-width:44px}
+  @media(max-width:860px){.times .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band times" id="times">
+  <div class="wrap">
+    <div>
+      <h2>הפס הצהוב מתמלא ככל שהאוטובוס מתקרב</h2>
+      <p class="lead">כל כרטיס קו מראה בכמה דקות האוטובוס יגיע. כשהוא מגיע, מופיע "בקרבת התחנה" עם חץ שזז.</p>
+      <ul class="facts">
+        <li tabindex="0" role="button" data-img="assets/state-minute.jpg"><b>1′</b><span>הזמנים מתעדכנים בתחילת כל דקה, והסדר של הכרטיסים מתעדכן איתם.</span></li>
+        <li tabindex="0" role="button" data-img="assets/state-far.jpg"><b>90′</b><span>אוטובוס רחוק יותר מוצג בשעת ההגעה, למשל "ב-05:23".</span></li>
+        <li tabindex="0" role="button" data-img="assets/state-off.jpg"><b>—</b><span>קו שלא פועל כרגע, למשל בשבת, עובר לסוף הרשימה ואי אפשר לבחור בו.</span></li>
+      </ul>
+    </div>
+    <div class="card"><img id="stateImg" src="assets/line-arriving-tall.gif" alt="כרטיס קו 63 לרמות: הפס הצהוב מתמלא עד 'בקרבת התחנה'"></div>
+  </div>
+</section>
+
+<!-- who -->
+<style>
+  .who{background:#fff}
+  .people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
+  .person{border:1.5px solid #e3e7f1;border-radius:24px 24px 6px 6px;padding:22px;transition:background .25s,color .25s,border-color .25s,transform .25s}
+  .person:hover{background:var(--navy);color:#fff;border-color:var(--navy);transform:translateY(-4px)}
+  .person:hover svg{stroke:#fff}
+  .person svg{transition:stroke .25s}
+  .person svg{width:40px;height:40px;stroke:var(--ink);stroke-width:2;fill:none;margin-bottom:10px}
+  .person h3{font-size:22px;font-weight:600;margin-bottom:4px}
+  @media(max-width:960px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.people{grid-template-columns:1fr}}
+</style>
+<section class="band who" id="who">
+  <div class="wrap">
+    <h2>לכל מי שמקום ישיבה משנה לו את הנסיעה</h2>
+    <div class="people">
+      <div class="person"><svg viewBox="0 0 40 40"><circle cx="20" cy="9" r="5"/><path d="M20 15v12M12 38l8-11 8 11M20 20l-7 5M20 20l9 3M30 23v15"/></svg><h3>מבוגרים</h3><p>יודעים מראש שיהיה להם מקום לשבת.</p></div>
+      <div class="person"><svg viewBox="0 0 40 40"><circle cx="14" cy="8" r="4"/><circle cx="28" cy="18" r="3"/><path d="M14 12v13M8 38l6-13 6 13M14 17l9 4M28 21v8M24 38l4-9 4 9"/></svg><h3>הורים עם ילדים</h3><p>שומרים כמה מקומות יחד.</p></div>
+      <div class="person"><svg viewBox="0 0 40 40"><rect x="6" y="8" width="28" height="22" rx="5"/><path d="M6 21h28M12 30v4M28 30v4"/><circle cx="12" cy="25.5" r="1.5"/><circle cx="28" cy="25.5" r="1.5"/></svg><h3>נסיעה ארוכה</h3><p>יושבים כל הדרך, גם בשעות העומס.</p></div>
+      <div class="person"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M20 11v9l6 4"/></svg><h3>נוסע מזדמן</h3><p>רואה במבט אחד מתי מגיע כל קו.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- try it -->
+<style>
+  .try{background:var(--navy) url(assets/bg-tall.jpg) center/cover;color:#fff}
+  .device{margin-top:30px;background:#11151b;border-radius:28px;padding:clamp(10px,1.6vw,22px);box-shadow:0 30px 70px rgba(0,0,0,.45);max-width:1040px;margin-inline:auto}
+  .device iframe{display:block;width:100%;aspect-ratio:1366/1024;border:0;border-radius:10px;background:var(--navy)}
+  .hint{color:#dfe5f6;margin-top:14px;text-align:center;font-size:16px}
+</style>
+<section class="band try" id="try">
+  <div class="wrap">
+    <h2>העמדה עובדת כאן, כמו בתחנה</h2>
+    <p class="lead" style="color:#dfe5f6">בחרו קו, הקלידו תחנת ירידה ולחצו על כרטיס הרב-קו. לחיצה על מספר התחנה בכותרת מחליפה תחנה ברמות.</p>
+    <div class="device"><iframe src="kiosk.html" title="העמדה האינטראקטיבית" loading="lazy"></iframe></div>
+    <div style="text-align:center;margin-top:26px"><a class="btn primary" href="https://bus-portfolio.rachelstudio.co.il/" target="_blank" rel="noopener">לנסות את העמדה במסך מלא ←</a></div>
+    <p class="hint">התחנה כברירת מחדל: שיבת ציון/טללים (332), רמות, ירושלים · זמנים לפי לוח הזמנים המתוכנן</p>
+  </div>
+</section>
+
+<!-- footer -->
+<style>
+  footer{background:#071640;color:#c9cfe0;padding:36px 0;font-size:15px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+  footer strong{color:#fff;font-weight:800;font-size:17px}
+  .rk{display:flex;align-items:center;gap:14px}
+  .rk img{height:44px;width:auto;background:#fff;border-radius:10px;padding:6px 10px}
+  .credit{flex-basis:100%;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+  .credit a{color:var(--yellow);font-weight:600;text-decoration:none}
+  .credit a:hover{text-decoration:underline}
+</style>
+<footer>
+  <div class="wrap">
+    <div class="fbrand"><a class="brand" href="#top"><span class="bn">מושבו</span><span class="bs">שומרים לך מושב</span></a><div class="rk"><img src="assets/ravkav-logo.png" alt="רב-קו"><span>עובד עם כרטיס הרב-קו</span></div></div>
+    <p><strong>פרויקט קונספט עיצובי לפורטפוליו.</strong> הקונספט מוצע למשרד התחבורה ולמפעילי התחבורה הציבורית. זה אינו שירות רשמי, והוא לא פועל בתחנות.</p>
+    <p><a href="operators.html" style="color:var(--yellow);font-weight:600;text-decoration:none">לגרסה למפעילים ←</a> · נתוני קווים ותחנות: Moovit, BusStation, אקסטרה, מר קו · דצמבר 2026</p>
+    <p class="credit">עיצוב ואפיון: <a href="https://rachelstudio.co.il/" target="_blank" rel="noopener">Rachel Studio</a></p>
+  </div>
+</footer>
+
+<script>
+const cards=[...document.querySelectorAll('.scard')],sts=[...document.querySelectorAll('.st')];
+let cur=-2;
+function sync(){
+  const line=innerHeight*0.62;let a=-1;
+  const r=document.querySelector('.rail').getBoundingClientRect();
+  document.querySelector('.rail').style.setProperty('--p',Math.min(100,Math.max(0,(innerHeight*.5-r.top)/r.height*100))+'%');
+  sts.forEach((s,i)=>{const h=s.querySelector('h3').getBoundingClientRect().top;if(h<line)a=i;});
+  if(a===cur)return;cur=a;
+  sts.forEach((s,i)=>{s.classList.toggle('on',i===a);s.classList.toggle('done',i<a)});
+  cards.forEach((c,i)=>{c.classList.toggle('in',i<=a);c.classList.toggle('under',i<a)});
+  sts.forEach((s,i)=>s.querySelector('.mcard').classList.toggle('in',i<=a));
+}
+addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
+</script>
+<script>
+(()=>{const img=document.getElementById('stateImg'),gif=img.src,lis=[...document.querySelectorAll('.facts li')];
+function pick(li){const on=!li.classList.contains('sel');lis.forEach(l=>l.classList.remove('sel'));
+  img.style.opacity=0;setTimeout(()=>{img.src=on?li.dataset.img:gif;img.style.opacity=1;},200);
+  if(on)li.classList.add('sel');}
+lis.forEach(li=>{li.onclick=()=>pick(li);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(li)}}});})();
+</script>
+<script>
+(()=>{const links=[...document.querySelectorAll('.navlinks a[href^="#"]')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function spy(){const y=innerHeight*0.35;let cur=null;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)cur=i;});
+links.forEach((a,i)=>a.classList.toggle('cur',i===cur));}
+addEventListener('scroll',spy,{passive:true});spy();})();
+</script>
+</body>
+</html>
