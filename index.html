@@ -79,7 +79,7 @@
 
 <!-- hero -->
 <style>
-  .hero{background:var(--navy) url(assets/bg.png) center/1366px auto;color:#fff;padding:clamp(40px,6vw,84px) 0 clamp(48px,6vw,90px)}
+  .hero{background:var(--navy) url(bg.png) center/1366px auto;color:#fff;padding:clamp(40px,6vw,84px) 0 clamp(48px,6vw,90px)}
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
   .hero h1{font-size:clamp(38px,4.4vw,60px);margin:6px 0 18px}
   .hero h1 em{font-style:normal;color:var(--yellow)}
@@ -101,7 +101,7 @@
         <a class="btn ghost" href="#how">איך זה עובד</a>
       </div>
     </div>
-    <div class="shot"><img src="assets/kiosk-demo.gif" alt="הדגמה: עמדת שמירת המקום בתחנת אוטובוס, מבחירת קו ועד אישור"></div>
+    <div class="shot"><img src="kiosk-demo.gif" alt="הדגמה: עמדת שמירת המקום בתחנת אוטובוס, מבחירת קו ועד אישור"></div>
   </div>
 </section>
 
@@ -126,7 +126,7 @@
       <p class="lead">מי שזקוק למקום ישיבה, כמו מבוגרים, הורים עם ילדים או נוסעים בנסיעה ארוכה, מגלה רק בתוך האוטובוס שאין מקום. ואז הוא נשאר לעמוד, או מוותר ומחכה לאוטובוס הבא.</p>
     </div>
     <figure class="ph">
-      <img src="assets/waiting.jpg" alt="נוסעים עומדים צפופים בתחנה ומחכים לעלות לאוטובוס">
+      <img src="waiting.jpg" alt="נוסעים עומדים צפופים בתחנה ומחכים לעלות לאוטובוס">
       <figcaption class="wait"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>עוד המתנה,<br>ועוד אוטובוס מלא</span></figcaption>
       <div class="quote">המטרה: <b>שלוש פעולות</b> בעמדה שכבר נמצאת בתחנה, בלי אפליקציה, בלי הרשמה, עם כרטיס הרב-קו שכבר נמצא בכיס.</div>
     </figure>
@@ -135,7 +135,7 @@
 
 <!-- how it works -->
 <style>
-  .how{background:var(--navy) url(assets/bg-tall.jpg) center/cover;color:#fff;overflow:clip visible}
+  .how{background:var(--navy) url(bg-tall.jpg) center/cover;color:#fff;overflow:clip visible}
   .flow{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);margin-top:20px}
   .texts{padding:10vh 0;position:relative}
   .rail{position:absolute;right:28px;top:calc(10vh + 36vh);bottom:calc(10vh + 36vh);width:2px;background:rgba(255,255,255,.14);border-radius:2px}
@@ -175,23 +175,23 @@
       <div class="st" data-i="0" data-n="1">
         <h3><span class="circ">1</span>בחירת קו</h3>
         <p>בוחרים את הקו הרצוי מתוך כרטיסי הקווים שעוצרים בתחנה. הכרטיסים מסודרים לפי זמן ההגעה, והקו הקרוב ביותר מופיע ראשון מימין.</p>
-        <figure class="mcard"><img src="assets/step1.jpg" alt="מסך העמדה בשלב בחירת קו" loading="lazy"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
+        <figure class="mcard"><img src="step1.jpg" alt="מסך העמדה בשלב בחירת קו" loading="lazy"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
       </div>
       <div class="st" data-i="1" data-n="2">
         <h3><span class="circ">2</span>בחירת תחנת ירידה</h3>
         <p>מקלדת עברית עולה על המסך, ורשימת התחנות של הקו מסתננת תוך כדי הקלדה. לחיצה על תחנה בוחרת אותה.</p>
-        <figure class="mcard"><img src="assets/step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה" loading="lazy"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
+        <figure class="mcard"><img src="step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה" loading="lazy"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
       </div>
       <div class="st" data-i="2" data-n="3">
         <h3><span class="circ">3</span>הצמדת רב-קו</h3>
         <p>מצמידים את כרטיס הרב-קו לסימון. הנסיעה מתוקפת, המקום נשמר, ועל המסך מופיעות הספרות האחרונות של הכרטיס לאישור.</p>
-        <figure class="mcard"><img src="assets/step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו" loading="lazy"><div class="bar"><span>המקום שמור לך!</span></div></figure>
+        <figure class="mcard"><img src="step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו" loading="lazy"><div class="bar"><span>המקום שמור לך!</span></div></figure>
       </div>
       </div>
       <div class="stage"><div class="stack">
-          <figure class="scard" data-i="0" style="--i:0"><img src="assets/step1.jpg" alt="מסך העמדה בשלב בחירת קו"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
-          <figure class="scard" data-i="1" style="--i:1"><img src="assets/step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
-          <figure class="scard" data-i="2" style="--i:2"><img src="assets/step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו"><div class="bar"><span>המקום שמור לך!</span></div></figure>
+          <figure class="scard" data-i="0" style="--i:0"><img src="step1.jpg" alt="מסך העמדה בשלב בחירת קו"><div class="bar"><span>לחיצה על כרטיס קו</span></div></figure>
+          <figure class="scard" data-i="1" style="--i:1"><img src="step2.jpg" alt="מסך העמדה בשלב בחירת תחנת ירידה"><div class="bar"><span>מקלדת ורשימה מסוננת</span></div></figure>
+          <figure class="scard" data-i="2" style="--i:2"><img src="step3-tap.jpg" alt="מסך העמדה בשלב הצמדת רב-קו"><div class="bar"><span>המקום שמור לך!</span></div></figure>
       </div></div>
     </div>
   </div>
@@ -219,12 +219,12 @@
       <h2>הפס הצהוב מתמלא ככל שהאוטובוס מתקרב</h2>
       <p class="lead">כל כרטיס קו מראה בכמה דקות האוטובוס יגיע. כשהוא מגיע, מופיע "בקרבת התחנה" עם חץ שזז.</p>
       <ul class="facts">
-        <li tabindex="0" role="button" data-img="assets/state-minute.jpg"><b>1′</b><span>הזמנים מתעדכנים בתחילת כל דקה, והסדר של הכרטיסים מתעדכן איתם.</span></li>
-        <li tabindex="0" role="button" data-img="assets/state-far.jpg"><b>90′</b><span>אוטובוס רחוק יותר מוצג בשעת ההגעה, למשל "ב-05:23".</span></li>
-        <li tabindex="0" role="button" data-img="assets/state-off.jpg"><b>—</b><span>קו שלא פועל כרגע, למשל בשבת, עובר לסוף הרשימה ואי אפשר לבחור בו.</span></li>
+        <li tabindex="0" role="button" data-img="state-minute.jpg"><b>1′</b><span>הזמנים מתעדכנים בתחילת כל דקה, והסדר של הכרטיסים מתעדכן איתם.</span></li>
+        <li tabindex="0" role="button" data-img="state-far.jpg"><b>90′</b><span>אוטובוס רחוק יותר מוצג בשעת ההגעה, למשל "ב-05:23".</span></li>
+        <li tabindex="0" role="button" data-img="state-off.jpg"><b>—</b><span>קו שלא פועל כרגע, למשל בשבת, עובר לסוף הרשימה ואי אפשר לבחור בו.</span></li>
       </ul>
     </div>
-    <div class="card"><img id="stateImg" src="assets/line-arriving-tall.gif" alt="כרטיס קו 63 לרמות: הפס הצהוב מתמלא עד 'בקרבת התחנה'"></div>
+    <div class="card"><img id="stateImg" src="line-arriving-tall.gif" alt="כרטיס קו 63 לרמות: הפס הצהוב מתמלא עד 'בקרבת התחנה'"></div>
   </div>
 </section>
 
@@ -255,7 +255,7 @@
 
 <!-- try it -->
 <style>
-  .try{background:var(--navy) url(assets/bg-tall.jpg) center/cover;color:#fff}
+  .try{background:var(--navy) url(bg-tall.jpg) center/cover;color:#fff}
   .device{margin-top:30px;background:#11151b;border-radius:28px;padding:clamp(10px,1.6vw,22px);box-shadow:0 30px 70px rgba(0,0,0,.45);max-width:1040px;margin-inline:auto}
   .device iframe{display:block;width:100%;aspect-ratio:1366/1024;border:0;border-radius:10px;background:var(--navy)}
   .hint{color:#dfe5f6;margin-top:14px;text-align:center;font-size:16px}
@@ -283,7 +283,7 @@
 </style>
 <footer>
   <div class="wrap">
-    <div class="fbrand"><a class="brand" href="#top"><span class="bn">מושבו</span><span class="bs">שומרים לך מושב</span></a><div class="rk"><img src="assets/ravkav-logo.png" alt="רב-קו"><span>עובד עם כרטיס הרב-קו</span></div></div>
+    <div class="fbrand"><a class="brand" href="#top"><span class="bn">מושבו</span><span class="bs">שומרים לך מושב</span></a><div class="rk"><img src="ravkav-logo.png" alt="רב-קו"><span>עובד עם כרטיס הרב-קו</span></div></div>
     <p><strong>פרויקט קונספט עיצובי לפורטפוליו.</strong> הקונספט מוצע למשרד התחבורה ולמפעילי התחבורה הציבורית. זה אינו שירות רשמי, והוא לא פועל בתחנות.</p>
     <p><a href="operators.html" style="color:var(--yellow);font-weight:600;text-decoration:none">לגרסה למפעילים ←</a> · נתוני קווים ותחנות: Moovit, BusStation, אקסטרה, מר קו · דצמבר 2026</p>
     <p class="credit">עיצוב ואפיון: <a href="https://rachelstudio.co.il/" target="_blank" rel="noopener">Rachel Studio</a></p>

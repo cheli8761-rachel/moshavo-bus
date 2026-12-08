@@ -24,7 +24,7 @@
   /* Fixed 1366x1024 kiosk screen, scaled to fit any window */
   #stage{position:absolute;width:1366px;height:1024px;left:50%;top:50%;
     transform-origin:center center;overflow:clip;
-    background:#0d2266 url(assets/bg.png) center/cover;color:#fff;user-select:none}
+    background:#0d2266 url(bg.png) center/cover;color:#fff;user-select:none}
   button{font-family:inherit;font-weight:inherit;cursor:pointer;border:none;background:none;color:inherit}
 
   /* ---------- top bar ---------- */
@@ -224,8 +224,8 @@
 <div id="stage">
   <header class="topbar">
     <div class="logos">
-      <img class="rk" src="assets/ravkav-logo.png" alt="רב-קו">
-      <img class="gov" src="assets/gov-logos.png" alt="משרד התחבורה והרשות הארצית לתחבורה ציבורית">
+      <img class="rk" src="ravkav-logo.png" alt="רב-קו">
+      <img class="gov" src="gov-logos.png" alt="משרד התחבורה והרשות הארצית לתחבורה ציבורית">
     </div>
     <button class="station" id="stationBtn" aria-label="בחירת תחנה"><span id="stName">שיבת ציון - טללים</span><b id="stCode">332</b></button>
     <div class="clock"><span class="t" id="clk">15:32</span><span class="d" id="date">24/11/25</span></div>
@@ -265,7 +265,7 @@
           <div class="msg">תקף רב-קו לאישור מקום<br>ותיקוף נסיעה</div>
           <div class="tapzone">
             <svg viewBox="0 0 30 36"><path d="M15 2v30M4 22l11 11 11-11"/></svg>
-            <button class="ravkav" id="ravkav" aria-label="תיקוף רב-קו"><img src="assets/ravkav-card.png" alt=""></button>
+            <button class="ravkav" id="ravkav" aria-label="תיקוף רב-קו"><img src="ravkav-card.png" alt=""></button>
             <svg viewBox="0 0 30 36"><path d="M15 2v30M4 22l11 11 11-11"/></svg>
           </div>
         </div>
@@ -609,7 +609,7 @@ $('ravkav').onclick=()=>{
   card.className='flycard';
   const digits=Array.from({length:10},()=>Math.floor(Math.random()*10)).join('');
   const last4=digits.slice(-4);
-  card.innerHTML='<img src="assets/ravkav-logo.png" alt=""><span class="chip"></span><span class="cno">'+digits.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3')+'</span>';
+  card.innerHTML='<img src="ravkav-logo.png" alt=""><span class="chip"></span><span class="cno">'+digits.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3')+'</span>';
   stage.appendChild(card);
   // land centered on the marked spot
   const tx=t.x+(t.w-150)/2, ty=t.y+(t.h-94)/2;
